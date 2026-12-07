@@ -1,39 +1,46 @@
+
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { readFileSync } from 'node:fs';
 
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'mysql',
-        host: configService.get<string>('database.host'),
-        port: configService.get<number>('database.port'),
-        username: configService.get<string>('database.username'),
-        password: configService.get<string>('database.password'),
-        database: configService.get<string>('database.database'),
+      useFactory: (configService: ConfigService) => {
+        const sslCaPath = configService.get<string>(
+          'database.sslCaPath',
+        );
 
-        autoLoadEntities: true,
+        const isProduction =
+          configService.get<string>('NODE_ENV') === 'production';
 
-        // لن ننشئ أو نعدل الجداول تلقائياً
-        synchronize: false,
+        return {
+          type: 'mysql' as const,
+          host: configService.get<string>('database.host'),
+          port: configService.get<number>('database.port'),
+          username: configService.get<string>('database.username'),
+          password: configService.get<string>('database.password'),
+          database: configService.get<string>('database.database'),
 
-        // دعم UTF-8 الكامل
-        charset: 'utf8mb4',
+          ...(isProduction
+            ? {
+                ssl: {
+                  ca: readFileSync(sslCaPath!, 'utf8'),
+                  rejectUnauthorized: true,
+                },
+              }
+            : {}),
 
-        // إظهار استعلامات SQL أثناء التطوير
-        logging: true,
-
-        retryAttempts: 3,
-        retryDelay: 3000,
-
-
-// اختبار الاتصال عند التشغيل
-afterConnect: () => {
-  console.log('MySQL connected successfully!');
-},
-      }),
+          autoLoadEntities: true,
+          synchronize: false,
+          charset: 'utf8mb4',
+          logging: false,
+          retryAttempts: 3,
+          retryDelay: 3000,
+        };
+      },
     }),
   ],
 })

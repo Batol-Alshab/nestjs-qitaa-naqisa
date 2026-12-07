@@ -57,7 +57,7 @@ export default new DataSource({
     join(currentDirectory, 'migrations', '*.js'),
   ],
 
-  synchronize: true,
+  synchronize: false,
   charset: 'utf8mb4',
   logging: true,
 

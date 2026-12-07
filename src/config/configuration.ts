@@ -7,6 +7,8 @@ export default () => ({
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD ?? '',
     database: process.env.DB_DATABASE,
+    sslCa: process.env.DB_SSL_CA,
+    sslCaPath: process.env.DB_SSL_CA_PATH,
   },
 
   jwt: {

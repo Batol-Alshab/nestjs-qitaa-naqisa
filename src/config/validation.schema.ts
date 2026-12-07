@@ -6,9 +6,7 @@ export function validate(config: Record<string, unknown>) {
     'JWT_SECRET',
   ];
 
-  const missingVariables = requiredVariables.filter(
-    (key) => !config[key],
-  );
+  const missingVariables = requiredVariables.filter((key) => !config[key]);
 
   if (missingVariables.length > 0) {
     throw new Error(
@@ -31,5 +29,8 @@ export function validate(config: Record<string, unknown>) {
     throw new Error('JWT_SECRET must be at least 32 characters long');
   }
 
+  if (config.NODE_ENV === 'production' && !config.DB_SSL_CA_PATH) {
+    throw new Error('DB_SSL_CA_PATH is required in production');
+  }
   return config;
 }
